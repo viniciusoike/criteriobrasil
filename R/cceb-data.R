@@ -100,12 +100,18 @@ cceb_validate_table <- function(table, call = rlang::caller_env()) {
   return(table)
 }
 
-cceb_validate_edition <- function(edition, call = rlang::caller_env()) {
-  if (is.null(edition) || identical(edition, "all")) {
+# With `required = TRUE`, an omitted edition, `NULL`, and "all" are errors too.
+cceb_validate_edition <- function(
+  edition,
+  required = FALSE,
+  call = rlang::caller_env()
+) {
+  if (!required && (is.null(edition) || identical(edition, "all"))) {
     return(edition)
   }
 
-  valid <- is.numeric(edition) &&
+  valid <- !missing(edition) &&
+    is.numeric(edition) &&
     length(edition) == 1L &&
     !is.na(edition) &&
     is.finite(edition) &&
@@ -114,8 +120,13 @@ cceb_validate_edition <- function(edition, call = rlang::caller_env()) {
     edition == floor(edition)
 
   if (!valid) {
+    expected <- if (required) {
+      "one whole number, such as 2026"
+    } else {
+      "`NULL`, one whole number, or {.val all}"
+    }
     cli::cli_abort(
-      "{.arg edition} must be `NULL`, one whole number, or {.val all}.",
+      paste0("{.arg edition} must be ", expected, "."),
       call = call
     )
   }
