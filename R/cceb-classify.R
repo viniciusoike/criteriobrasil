@@ -35,7 +35,8 @@
 #'
 #' A household with a missing value (`NA`, `NaN`, or a missing code declared by
 #' `haven::labelled_spss()`) in any item gets `NA` in both columns. The function
-#' then gives a warning of class `criteriobrasil_missing_items` with the number of households and the items.
+#' then gives a warning of class `criteriobrasil_missing_items` with the number
+#' of households and the items.
 #'
 #' Counts of 8 or more are scored as published, with a warning of class
 #' `criteriobrasil_large_counts`, because they are often codes for missing
