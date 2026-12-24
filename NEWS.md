@@ -1,3 +1,8 @@
+# criteriobrasil (development version)
+
+- Added `cceb_classify()` to score and classify the households of a survey.
+- Added `cceb_score_table()` to show the points, cutoffs, and class distribution of an edition as `gt` tables.
+
 # criteriobrasil 0.1.0
 
 - Added `cceb_get()` to download clean CCEB tables from GitHub release assets.

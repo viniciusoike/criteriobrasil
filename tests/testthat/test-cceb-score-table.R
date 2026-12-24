@@ -136,6 +136,7 @@
   key <- paste(published$geo_name, published$ref_year)
   expect_length(shown$rows, length(unique(key)))
   labels <- vapply(shown$rows, `[[`, character(1), 1L)
+  decimals <- integer()
 
   for (one in split(published, key)) {
     year <- one$ref_year[[1L]]
@@ -152,11 +153,22 @@
 
     cells <- sub(" ?%$", "", shown$rows[[which(found)]][-1L])
     expect_length(cells, length(classes))
-    expect_match(cells, "^[0-9]+[.,][0-9]$")
-    # One decimal: the shown percentage is within 0.05 of the published share.
+    expect_match(cells, "^[0-9]+,[0-9]{1,2}$")
+    decimals <- c(decimals, nchar(sub("^.*,", "", cells)))
+    # The shown percentage is exactly the published share.
     shares <- as.numeric(sub(",", ".", cells, fixed = TRUE))
     gap <- abs(shares - 100 * one$share[match(classes, one$class)])
-    expect_lt(max(gap), 0.05 + 1e-8)
+    expect_lt(max(gap), 1e-8)
+  }
+
+  # Every cell of an edition has the same number of decimals, which is 2 only
+  # where a published share needs it.
+  expect_length(unique(decimals), 1L)
+  edition <- published$edition_id[[1L]]
+  if (edition %in% c(2009L, 2026L)) {
+    expect_identical(unique(decimals), c("2009" = 2L, "2026" = 1L)[[
+      as.character(edition)
+    ]])
   }
 }
 

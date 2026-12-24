@@ -521,6 +521,18 @@ test_that("an all-NA logical column counts as missing for every item type", {
   }
 })
 
+test_that("NaN counts as missing", {
+  .local_cceb_release()
+  survey <- .survey_2026()
+  survey$v04[[2]] <- NaN
+
+  expect_warning(
+    result <- cceb_classify(survey, .mapping_2026, edition = 2026),
+    class = "criteriobrasil_missing_items"
+  )
+  expect_identical(result$cceb_score, replace(.score_2026, 2, NA))
+})
+
 test_that("a missing value does not hide an invalid one", {
   .local_cceb_release()
   survey <- .survey_2026()
