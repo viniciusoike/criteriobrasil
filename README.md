@@ -6,17 +6,18 @@
 <!-- badges: end -->
 
 `criteriobrasil` provides tidy tables from the Brazilian Economic
-Classification Criterion (CCEB, or Critério Brasil), published by ABEP. It
-includes the scoring rules, class cutoffs, income estimates, and geographic
-distribution for the ingested editions, plus edition metadata in a consistent
-R interface.
+Classification Criterion (CCEB, or Critério Brasil), published by ABEP, and
+functions to apply them to survey data. The tables cover the scoring rules,
+class cutoffs, income estimates, and class distributions of editions published
+between 2003 and 2026. Not every table covers every edition, and
+`cceb_list_tables()` shows which ones each table has.
 
-The package is currently **experimental**. The data tables are in place, but
-the function API and column layout may still change.
+The package is **experimental**. The function API and column layout may still
+change.
 
 ## Installation
 
-Install the release from R-universe:
+Install the package from R-universe:
 
 ``` r
 install.packages(
@@ -25,13 +26,29 @@ install.packages(
 )
 ```
 
-The development version is on GitHub:
+Or install it from GitHub:
 
 ``` r
 remotes::install_github("viniciusoike/criteriobrasil")
 ```
 
-## Example
+## Functions
+
+| Function | Use |
+|:---------|:----|
+| `cceb_list_tables()` | List the tables and the editions of each one |
+| `cceb_get()` | Download a table |
+| `cceb_edition_for()` | Find the edition in force on a date |
+| `cceb_classify()` | Score and classify the households of a survey |
+| `cceb_score_table()` | Show the points, cutoffs, and class distribution of an edition as `gt` tables (requires `gt` 0.10.0 or later) |
+| `deflate_brl()` | Deflate amounts in reais by the IPCA |
+
+`cceb_list_tables()` and `deflate_brl()` work offline. The other functions
+download the tables they need once per R session.
+
+## Examples
+
+### Get a table
 
 The package provides five tables: `editions`, `points`, `cutoffs`, `income`,
 and `distribution`.
@@ -39,11 +56,72 @@ and `distribution`.
 ``` r
 library(criteriobrasil)
 
-# Tables and editions currently available
-cceb_list_tables()
-
-# Class cutoffs for the 2026 edition
+# Class cutoffs of the 2026 edition
 cceb_get("cutoffs", edition = 2026)
+
+# Mean income by class in every edition that publishes it
+cceb_get("income", edition = "all")
+```
+
+### Classify households
+
+`cceb_classify()` takes one row per household and a mapping from the items of
+the edition to the columns of the survey.
+
+``` r
+survey <- data.frame(
+  n_bathrooms = c(1, 3),
+  n_cars = c(0, 2),
+  n_fridges = c(1, 1),
+  n_computers = c(0, 2),
+  has_dishwasher = c(FALSE, TRUE),
+  has_washer = c(FALSE, TRUE),
+  has_microwave = c(TRUE, TRUE),
+  has_piped_water = c(TRUE, TRUE),
+  has_domestic_worker = c(FALSE, FALSE),
+  education = c("incomplete_high_school", "higher_education_degree")
+)
+
+mapping <- c(
+  bathrooms = "n_bathrooms",
+  automobiles = "n_cars",
+  refrigerators = "n_fridges",
+  personal_computers = "n_computers",
+  dishwasher = "has_dishwasher",
+  washing_machine = "has_washer",
+  microwave = "has_microwave",
+  piped_water = "has_piped_water",
+  domestic_service = "has_domestic_worker",
+  householder_education = "education"
+)
+
+result <- cceb_classify(survey, mapping, edition = 2026)
+result[c("cceb_score", "cceb_class")]
+#>   cceb_score cceb_class
+#> 1         37         C2
+#> 2         80          A
+```
+
+The points decide the class, and income plays no part. The items change between
+editions, and `cceb_get("points", edition = 2026)` lists those of 2026.
+
+### Compare income at constant prices
+
+``` r
+# Mean income by class in 2023, at average 2025 prices
+income <- cceb_get("income", edition = 2024)
+deflate_brl(income$income_mean, from = income$income_ref_year, to = 2025)
+```
+
+### Choose an edition
+
+The income in an edition refers to an earlier year, so the edition in force on
+a date is not the one with that year's income.
+
+``` r
+# Edition in force on 1 October 2023
+cceb_edition_for(as.Date("2023-10-01"))
+#> [1] 2022
 ```
 
 The vignette
