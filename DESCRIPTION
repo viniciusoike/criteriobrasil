@@ -5,7 +5,9 @@ Authors@R:
     person("Vinicius", "Oike", , "viniciusoike@gmail.com", role = c("aut", "cre"))
 Description: Provides tidy tables from the Brazilian Economic Classification
     Criterion (CCEB), including edition metadata, scoring points, class
-    cutoffs, income estimates, and geographic distributions. The tables are
+    cutoffs, income estimates, and geographic distributions. Functions find
+    the edition in force on a date, classify the households of a survey, and
+    deflate amounts in reais by the IPCA consumer price index. The tables are
     downloaded from GitHub release assets.
 Depends: 
     R (>= 3.5)
