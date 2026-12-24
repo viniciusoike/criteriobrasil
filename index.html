@@ -12,8 +12,8 @@
 <link href="deps/font-awesome-6.5.2/css/all.min.css" rel="stylesheet">
 <link href="deps/font-awesome-6.5.2/css/v4-shims.min.css" rel="stylesheet">
 <script src="deps/headroom-0.11.0/headroom.min.js"></script><script src="deps/headroom-0.11.0/jQuery.headroom.min.js"></script><script src="deps/bootstrap-toc-1.0.1/bootstrap-toc.min.js"></script><script src="deps/clipboard.js-2.0.11/clipboard.min.js"></script><script src="deps/search-1.0.0/autocomplete.jquery.min.js"></script><script src="deps/search-1.0.0/fuse.min.js"></script><script src="deps/search-1.0.0/mark.min.js"></script><!-- pkgdown --><script src="pkgdown.js"></script><meta property="og:title" content="Tidy Tables from the Brazilian Economic Classification Criterion">
-<meta name="description" content="Provides tidy tables from the Brazilian Economic Classification Criterion (CCEB), including edition metadata, scoring points, class cutoffs, income estimates, and geographic distributions. The tables are downloaded from GitHub release assets.">
-<meta property="og:description" content="Provides tidy tables from the Brazilian Economic Classification Criterion (CCEB), including edition metadata, scoring points, class cutoffs, income estimates, and geographic distributions. The tables are downloaded from GitHub release assets.">
+<meta name="description" content="Provides tidy tables from the Brazilian Economic Classification Criterion (CCEB), including edition metadata, scoring points, class cutoffs, income estimates, and geographic distributions. Functions find the edition in force on a date, classify the households of a survey, and deflate amounts in reais by the IPCA consumer price index. The tables are downloaded from GitHub release assets.">
+<meta property="og:description" content="Provides tidy tables from the Brazilian Economic Classification Criterion (CCEB), including edition metadata, scoring points, class cutoffs, income estimates, and geographic distributions. Functions find the edition in force on a date, classify the households of a survey, and deflate amounts in reais by the IPCA consumer price index. The tables are downloaded from GitHub release assets.">
 </head>
 <body>
     <a href="#main" class="visually-hidden-focusable">Skip to contents</a>
@@ -58,34 +58,134 @@
 </h1></div>
 <!-- badges: start -->
 
-<p><code>criteriobrasil</code> provides tidy tables from the Brazilian Economic Classification Criterion (CCEB, or Critério Brasil), published by ABEP. It includes the scoring rules, class cutoffs, income estimates, and geographic distribution for the ingested editions, plus edition metadata in a consistent R interface.</p>
-<p>The package is currently <strong>experimental</strong>. The data tables are in place, but the function API and column layout may still change.</p>
+<p><code>criteriobrasil</code> provides tidy tables from the Brazilian Economic Classification Criterion (CCEB, or Critério Brasil), published by ABEP, and functions to apply them to survey data. The tables cover the scoring rules, class cutoffs, income estimates, and class distributions of editions published between 2003 and 2026. Not every table covers every edition, and <code><a href="reference/cceb_list_tables.html">cceb_list_tables()</a></code> shows which ones each table has.</p>
+<p>The package is <strong>experimental</strong>. The function API and column layout may still change.</p>
 <div class="section level2">
 <h2 id="installation">Installation<a class="anchor" aria-label="anchor" href="#installation"></a>
 </h2>
-<p>Install the release from R-universe:</p>
+<p>Install the package from R-universe:</p>
 <div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/utils/install.packages.html" class="external-link">install.packages</a></span><span class="op">(</span></span>
 <span>  <span class="st">"criteriobrasil"</span>,</span>
 <span>  repos <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"https://viniciusoike.r-universe.dev"</span>, <span class="st">"https://cloud.r-project.org"</span><span class="op">)</span></span>
 <span><span class="op">)</span></span></code></pre></div>
-<p>The development version is on GitHub:</p>
+<p>Or install it from GitHub:</p>
 <div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu">remotes</span><span class="fu">::</span><span class="fu">install_github</span><span class="op">(</span><span class="st">"viniciusoike/criteriobrasil"</span><span class="op">)</span></span></code></pre></div>
 </div>
 <div class="section level2">
-<h2 id="example">Example<a class="anchor" aria-label="anchor" href="#example"></a>
+<h2 id="functions">Functions<a class="anchor" aria-label="anchor" href="#functions"></a>
 </h2>
+<table class="table">
+<colgroup>
+<col width="66%">
+<col width="33%">
+</colgroup>
+<thead><tr>
+<th align="left">Function</th>
+<th align="left">Use</th>
+</tr></thead>
+<tbody>
+<tr>
+<td align="left"><code><a href="reference/cceb_list_tables.html">cceb_list_tables()</a></code></td>
+<td align="left">List the tables and the editions of each one</td>
+</tr>
+<tr>
+<td align="left"><code><a href="reference/cceb_get.html">cceb_get()</a></code></td>
+<td align="left">Download a table</td>
+</tr>
+<tr>
+<td align="left"><code><a href="reference/cceb_edition_for.html">cceb_edition_for()</a></code></td>
+<td align="left">Find the edition in force on a date</td>
+</tr>
+<tr>
+<td align="left"><code><a href="reference/cceb_classify.html">cceb_classify()</a></code></td>
+<td align="left">Score and classify the households of a survey</td>
+</tr>
+<tr>
+<td align="left"><code><a href="reference/cceb_score_table.html">cceb_score_table()</a></code></td>
+<td align="left">Show the points, cutoffs, and class distribution of an edition as <code>gt</code> tables (requires <code>gt</code> 0.10.0 or later)</td>
+</tr>
+<tr>
+<td align="left"><code><a href="reference/deflate_brl.html">deflate_brl()</a></code></td>
+<td align="left">Deflate amounts in reais by the IPCA</td>
+</tr>
+</tbody>
+</table>
+<p><code><a href="reference/cceb_list_tables.html">cceb_list_tables()</a></code> and <code><a href="reference/deflate_brl.html">deflate_brl()</a></code> work offline. The other functions download the tables they need once per R session.</p>
+</div>
+<div class="section level2">
+<h2 id="examples">Examples<a class="anchor" aria-label="anchor" href="#examples"></a>
+</h2>
+<div class="section level3">
+<h3 id="get-a-table">Get a table<a class="anchor" aria-label="anchor" href="#get-a-table"></a>
+</h3>
 <p>The package provides five tables: <code>editions</code>, <code>points</code>, <code>cutoffs</code>, <code>income</code>, and <code>distribution</code>.</p>
 <div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://github.com/viniciusoike/criteriobrasil" class="external-link">criteriobrasil</a></span><span class="op">)</span></span>
 <span></span>
-<span><span class="co"># Tables and editions currently available</span></span>
-<span><span class="fu"><a href="reference/cceb_list_tables.html">cceb_list_tables</a></span><span class="op">(</span><span class="op">)</span></span>
+<span><span class="co"># Class cutoffs of the 2026 edition</span></span>
+<span><span class="fu"><a href="reference/cceb_get.html">cceb_get</a></span><span class="op">(</span><span class="st">"cutoffs"</span>, edition <span class="op">=</span> <span class="fl">2026</span><span class="op">)</span></span>
 <span></span>
-<span><span class="co"># Class cutoffs for the 2026 edition</span></span>
-<span><span class="fu"><a href="reference/cceb_get.html">cceb_get</a></span><span class="op">(</span><span class="st">"cutoffs"</span>, edition <span class="op">=</span> <span class="fl">2026</span><span class="op">)</span></span></code></pre></div>
+<span><span class="co"># Mean income by class in every edition that publishes it</span></span>
+<span><span class="fu"><a href="reference/cceb_get.html">cceb_get</a></span><span class="op">(</span><span class="st">"income"</span>, edition <span class="op">=</span> <span class="st">"all"</span><span class="op">)</span></span></code></pre></div>
+</div>
+<div class="section level3">
+<h3 id="classify-households">Classify households<a class="anchor" aria-label="anchor" href="#classify-households"></a>
+</h3>
+<p><code><a href="reference/cceb_classify.html">cceb_classify()</a></code> takes one row per household and a mapping from the items of the edition to the columns of the survey.</p>
+<div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">survey</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span></span>
+<span>  n_bathrooms <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1</span>, <span class="fl">3</span><span class="op">)</span>,</span>
+<span>  n_cars <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">2</span><span class="op">)</span>,</span>
+<span>  n_fridges <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1</span>, <span class="fl">1</span><span class="op">)</span>,</span>
+<span>  n_computers <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">2</span><span class="op">)</span>,</span>
+<span>  has_dishwasher <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="cn">FALSE</span>, <span class="cn">TRUE</span><span class="op">)</span>,</span>
+<span>  has_washer <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="cn">FALSE</span>, <span class="cn">TRUE</span><span class="op">)</span>,</span>
+<span>  has_microwave <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="cn">TRUE</span>, <span class="cn">TRUE</span><span class="op">)</span>,</span>
+<span>  has_piped_water <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="cn">TRUE</span>, <span class="cn">TRUE</span><span class="op">)</span>,</span>
+<span>  has_domestic_worker <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="cn">FALSE</span>, <span class="cn">FALSE</span><span class="op">)</span>,</span>
+<span>  education <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"incomplete_high_school"</span>, <span class="st">"higher_education_degree"</span><span class="op">)</span></span>
+<span><span class="op">)</span></span>
+<span></span>
+<span><span class="va">mapping</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span></span>
+<span>  bathrooms <span class="op">=</span> <span class="st">"n_bathrooms"</span>,</span>
+<span>  automobiles <span class="op">=</span> <span class="st">"n_cars"</span>,</span>
+<span>  refrigerators <span class="op">=</span> <span class="st">"n_fridges"</span>,</span>
+<span>  personal_computers <span class="op">=</span> <span class="st">"n_computers"</span>,</span>
+<span>  dishwasher <span class="op">=</span> <span class="st">"has_dishwasher"</span>,</span>
+<span>  washing_machine <span class="op">=</span> <span class="st">"has_washer"</span>,</span>
+<span>  microwave <span class="op">=</span> <span class="st">"has_microwave"</span>,</span>
+<span>  piped_water <span class="op">=</span> <span class="st">"has_piped_water"</span>,</span>
+<span>  domestic_service <span class="op">=</span> <span class="st">"has_domestic_worker"</span>,</span>
+<span>  householder_education <span class="op">=</span> <span class="st">"education"</span></span>
+<span><span class="op">)</span></span>
+<span></span>
+<span><span class="va">result</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/cceb_classify.html">cceb_classify</a></span><span class="op">(</span><span class="va">survey</span>, <span class="va">mapping</span>, edition <span class="op">=</span> <span class="fl">2026</span><span class="op">)</span></span>
+<span><span class="va">result</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"cceb_score"</span>, <span class="st">"cceb_class"</span><span class="op">)</span><span class="op">]</span></span>
+<span><span class="co">#&gt;   cceb_score cceb_class</span></span>
+<span><span class="co">#&gt; 1         37         C2</span></span>
+<span><span class="co">#&gt; 2         80          A</span></span></code></pre></div>
+<p>The points decide the class, and income plays no part. The items change between editions, and <code>cceb_get("points", edition = 2026)</code> lists those of 2026.</p>
+</div>
+<div class="section level3">
+<h3 id="compare-income-at-constant-prices">Compare income at constant prices<a class="anchor" aria-label="anchor" href="#compare-income-at-constant-prices"></a>
+</h3>
+<div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="co"># Mean income by class in 2023, at average 2025 prices</span></span>
+<span><span class="va">income</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/cceb_get.html">cceb_get</a></span><span class="op">(</span><span class="st">"income"</span>, edition <span class="op">=</span> <span class="fl">2024</span><span class="op">)</span></span>
+<span><span class="fu"><a href="reference/deflate_brl.html">deflate_brl</a></span><span class="op">(</span><span class="va">income</span><span class="op">$</span><span class="va">income_mean</span>, from <span class="op">=</span> <span class="va">income</span><span class="op">$</span><span class="va">income_ref_year</span>, to <span class="op">=</span> <span class="fl">2025</span><span class="op">)</span></span></code></pre></div>
+</div>
+<div class="section level3">
+<h3 id="choose-an-edition">Choose an edition<a class="anchor" aria-label="anchor" href="#choose-an-edition"></a>
+</h3>
+<p>The income in an edition refers to an earlier year, so the edition in force on a date is not the one with that year’s income.</p>
+<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="co"># Edition in force on 1 October 2023</span></span>
+<span><span class="fu"><a href="reference/cceb_edition_for.html">cceb_edition_for</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/as.Date.html" class="external-link">as.Date</a></span><span class="op">(</span><span class="st">"2023-10-01"</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="co">#&gt; [1] 2022</span></span></code></pre></div>
 <p>The vignette <a href="https://viniciusoike.github.io/criteriobrasil/articles/which-edition.html">Which edition should I use?</a> explains how to choose an edition for a survey or an income figure.</p>
+</div>
 </div>
 <div class="section level2">
 <h2 id="data-workflow">Data workflow<a class="anchor" aria-label="anchor" href="#data-workflow"></a>
