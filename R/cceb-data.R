@@ -47,6 +47,10 @@ cceb_list_tables <- function() {
 #' The function returns the released data without renaming, reordering, or
 #' transforming columns. It only filters rows by `edition_id`.
 #'
+#' The 2013 and 2014 editions publish fewer classes for income and distribution
+#' than for the cutoffs. Income combines A1 and A2 as A, and both tables combine
+#' D and E as DE. [cceb_classify()] shows how to combine them in a survey.
+#'
 #' @examplesIf interactive()
 #' cceb_get()
 #' cceb_get("income", edition = 2024)
@@ -176,17 +180,17 @@ cceb_edition_unavailable <- function(table, edition) {
 cceb_get_one <- function(table, edition, call = rlang::caller_env()) {
   data <- cceb_fetch_asset(table, call = call)
 
-  if (identical(edition, "all")) {
-    return(data)
-  }
-
   available <- cceb_registry_entry(table)$editions[[1L]]
   selected <- edition
   if (is.null(selected)) {
     selected <- max(available)
+  } else if (identical(selected, "all")) {
+    selected <- available
   }
 
-  return(data[data$edition_id == selected, , drop = FALSE])
+  # Selecting rows also copies the columns, which protects the session cache
+  # from data.table, whose `:=` writes to them in place.
+  return(data[data$edition_id %in% selected, , drop = FALSE])
 }
 
 cceb_fetch_asset <- function(table, call = rlang::caller_env()) {

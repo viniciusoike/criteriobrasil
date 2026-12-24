@@ -363,6 +363,28 @@ test_that("a grouped data frame stays grouped", {
   expect_identical(result$cceb_score, .score_2026)
 })
 
+test_that("a data frame that keeps extra columns when subset is classified", {
+  .local_cceb_release()
+  # Like the geometry column of an sf data frame.
+  registerS3method(
+    "[",
+    "test_sticky",
+    \(x, i, ...) {
+      class(x) <- "data.frame"
+      return(x[union(i, "geometry")])
+    },
+    envir = asNamespace("base")
+  )
+  survey <- .survey_2026()
+  survey$geometry <- rep(list(c(-46.6, -23.5)), nrow(survey))
+  class(survey) <- c("test_sticky", "data.frame")
+
+  result <- cceb_classify(survey, .mapping_2026, edition = 2026)
+
+  expect_identical(result$cceb_score, .score_2026)
+  expect_identical(result$geometry, survey$geometry)
+})
+
 test_that("class levels are all the classes of the edition, in order", {
   .local_cceb_release()
   levels_2015 <- c("A", "B1", "B2", "C1", "C2", "DE")
@@ -458,6 +480,19 @@ test_that("binary items and public services reject other codings", {
       c("paved_street", "v15")
     )
   }
+})
+
+# Without bit64 loaded, base R reads the bits of an integer64 as doubles, and
+# its missing value as a negative zero.
+test_that("integer64 columns are an error that names the column", {
+  .local_cceb_release()
+  survey <- .survey_2026()
+  survey$v07 <- structure(rep(-0, nrow(survey)), class = "integer64")
+
+  .expect_cli_error(
+    cceb_classify(survey, .mapping_2026, edition = 2026),
+    c("v07", "integer64", "as.numeric()")
+  )
 })
 
 test_that("education accepts a factor whatever the order of its levels", {
@@ -607,6 +642,34 @@ test_that("values that their class declares missing count as missing", {
   run <- .collect_warnings(cceb_classify(survey, .mapping_2026, edition = 2026))
 
   expect_identical(run$value$cceb_score, replace(.score_2026, 2, NA))
+  expect_length(run$warnings, 1L)
+  expect_s3_class(run$warnings[[1]], "criteriobrasil_missing_items")
+})
+
+test_that("SPSS missing codes count as missing without haven loaded", {
+  .local_cceb_release()
+  survey <- .survey_2026()
+  # What readRDS() gives for haven::labelled_spss() in a session without haven.
+  survey$v04 <- structure(
+    replace(survey$v04, 2:3, c(9, 98)),
+    na_values = 9,
+    na_range = c(97, 99),
+    class = c("haven_labelled_spss", "haven_labelled", "vctrs_vctr", "double")
+  )
+  survey$v10 <- structure(
+    replace(as.character(survey$v10), 4, "refused"),
+    na_values = "refused",
+    class = c(
+      "haven_labelled_spss",
+      "haven_labelled",
+      "vctrs_vctr",
+      "character"
+    )
+  )
+
+  run <- .collect_warnings(cceb_classify(survey, .mapping_2026, edition = 2026))
+
+  expect_identical(run$value$cceb_score, replace(.score_2026, 2:4, NA))
   expect_length(run$warnings, 1L)
   expect_s3_class(run$warnings[[1]], "criteriobrasil_missing_items")
 })

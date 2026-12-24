@@ -47,9 +47,10 @@ The same item can change block between editions. For example,
 only says whether the household has the item is not a count. The function
 cannot detect it, and households with two or more would score too low.
 
-A household with a missing value (\code{NA} or \code{NaN}) in any item gets \code{NA} in
-both columns. The function then gives a warning of class
-\code{criteriobrasil_missing_items} with the number of households and the items.
+A household with a missing value (\code{NA}, \code{NaN}, or a missing code declared by
+\code{haven::labelled_spss()}) in any item gets \code{NA} in both columns. The function
+then gives a warning of class \code{criteriobrasil_missing_items} with the number
+of households and the items.
 
 Counts of 8 or more are scored as published, with a warning of class
 \code{criteriobrasil_large_counts}, because they are often codes for missing
@@ -59,6 +60,18 @@ A score outside every published cutoff is kept, and its class is \code{NA}. The
 function then gives a warning of class
 \code{criteriobrasil_score_outside_cutoffs}. This happens to score 0 in the 2018
 edition, whose lowest class starts at 1 point.
+
+In the 2013 and 2014 editions, the published income has the classes A and DE,
+while the cutoffs have A1, A2, D, and E. Combine the classes before you join
+the two, or the join drops those households. With
+\code{class <- result$cceb_class}:
+
+\if{html}{\out{<div class="sourceCode r">}}\preformatted{levels(class)[levels(class) \%in\% c("A1", "A2")] <- "A"
+levels(class)[levels(class) \%in\% c("D", "E")] <- "DE"
+}\if{html}{\out{</div>}}
+
+The published distribution of these editions keeps A1 and A2 and combines
+only D and E, so skip the first line to join it.
 
 Classes are not comparable across regimes. The editions of 2003, 2008 to
 2014, 2015 to 2024, and 2026 use different items, points, and cutoffs.

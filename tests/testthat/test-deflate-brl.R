@@ -128,6 +128,25 @@ test_that("missing values return NA in their position, silently", {
   expect_identical(missing_to, c(NA_real_, NA_real_))
 })
 
+test_that("SPSS missing codes return NA, with or without haven loaded", {
+  x <- structure(
+    c(1000, 999999, 98, 97.5),
+    na_values = 999999,
+    na_range = c(97, 98),
+    class = c("haven_labelled_spss", "haven_labelled", "vctrs_vctr", "double")
+  )
+
+  expect_equal(
+    deflate_brl(x, from = 2022, to = 2023),
+    c(1000 * .mean_2023 / .mean_2022, NA, NA, NA)
+  )
+  # The attributes mean nothing on a plain number.
+  expect_equal(
+    deflate_brl(structure(20, na_values = 20), from = 2023, to = 2023),
+    20
+  )
+})
+
 test_that("deflate_brl works on a reference year column in mutate()", {
   testthat::skip_if_not_installed("dplyr")
   income <- tibble::tibble(

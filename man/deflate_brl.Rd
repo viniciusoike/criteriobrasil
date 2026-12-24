@@ -21,7 +21,8 @@ index of its month, whatever the day.}
 \value{
 An unnamed, unrounded double vector with the length of \code{x}, equal to
 \code{x * index(to) / index(from)}. Missing values in \code{x}, \code{from}, or \code{to}
-return \code{NA} without a warning.
+return \code{NA} without a warning, and so do missing codes in \code{x} declared by
+\code{haven::labelled_spss()}.
 }
 \description{
 Converts amounts in reais from the prices of one period to the prices of

@@ -12,7 +12,8 @@
 #'
 #' @return An unnamed, unrounded double vector with the length of `x`, equal to
 #'   `x * index(to) / index(from)`. Missing values in `x`, `from`, or `to`
-#'   return `NA` without a warning.
+#'   return `NA` without a warning, and so do missing codes in `x` declared by
+#'   `haven::labelled_spss()`.
 #'
 #' @details
 #' ABEP publishes a reference year for mean income, not a month. This package
@@ -54,7 +55,12 @@ deflate_brl <- function(x, from, to) {
   index_from <- .ipca_index(from, "from", size = length(x))
   index_to <- .ipca_index(to, "to", size = length(x))
 
-  return(as.double(x) * index_to / index_from)
+  # Before the conversion, which drops missing codes declared by SPSS.
+  missing <- cceb_is_missing(x)
+  x <- as.double(unclass(x))
+  x[missing] <- NA
+
+  return(x * index_to / index_from)
 }
 
 
