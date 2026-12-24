@@ -16,6 +16,7 @@ distributions.
 Useful links:
 \itemize{
   \item \url{https://github.com/viniciusoike/criteriobrasil}
+  \item \url{https://viniciusoike.github.io/criteriobrasil/}
   \item Report bugs at \url{https://github.com/viniciusoike/criteriobrasil/issues}
 }
 

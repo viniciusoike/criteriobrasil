@@ -7,3 +7,11 @@ data-raw/release/
 # Local EDA scratch
 Rplots.pdf
 data-raw/eda/
+
+# Built site and vignettes
+/docs/
+/doc/
+/Meta/
+/inst/doc/
+/vignettes/*.html
+/vignettes/*.R

@@ -19,18 +19,22 @@ Suggests:
     dplyr,
     gt (>= 0.10.0),
     httr2,
+    knitr,
     pdftools,
     purrr,
     readr,
+    rmarkdown,
     rvest,
     stringr,
     testthat (>= 3.0.0),
     tidyr,
     xml2
+VignetteBuilder: knitr
 Config/testthat/edition: 3
 License: MIT + file LICENSE
 Encoding: UTF-8
 Roxygen: list(markdown = TRUE)
 RoxygenNote: 7.3.3
-URL: https://github.com/viniciusoike/criteriobrasil
+URL: https://github.com/viniciusoike/criteriobrasil,
+    https://viniciusoike.github.io/criteriobrasil/
 BugReports: https://github.com/viniciusoike/criteriobrasil/issues
