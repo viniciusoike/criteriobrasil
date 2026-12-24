@@ -1,7 +1,8 @@
 # Build the release assets and the internal table registry.
 #
-# Every table is published as a release asset; `sysdata.rda` keeps only the
-# registry that `cceb_get()` uses to find and check those assets.
+# Every table is published as a release asset; `sysdata.rda` keeps the
+# registry that `cceb_get()` uses to find and check those assets, next to the
+# IPCA series built by 05_ipca.R.
 
 source("data-raw/03_validate.R")
 
@@ -15,6 +16,9 @@ table_descriptions <- tibble::tribble(
   "income"       , "Published mean income estimates by economic class"         ,
   "distribution" , "Published class shares by geography"
 )
+
+# Loading first keeps the IPCA series that 05_ipca.R writes to this file.
+load("R/sysdata.rda")
 
 .cceb_table_registry <- table_descriptions |>
   dplyr::mutate(
@@ -41,6 +45,7 @@ purrr::walk(paste0("cceb_", table_descriptions$table), function(name) {
 
 usethis::use_data(
   .cceb_table_registry,
+  .cceb_ipca,
   internal = TRUE,
   overwrite = TRUE,
   compress = "xz"

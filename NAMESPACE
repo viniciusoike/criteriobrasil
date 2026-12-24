@@ -3,4 +3,5 @@
 export(cceb_edition_for)
 export(cceb_get)
 export(cceb_list_tables)
+export(deflate_brl)
 importFrom(lifecycle,deprecated)

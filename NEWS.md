@@ -1,6 +1,7 @@
 # criteriobrasil (development version)
 
 - Added `cceb_edition_for()` to find the CCEB edition in force on a given date.
+- Added `deflate_brl()` to deflate amounts in reais with an embedded monthly IPCA series.
 
 # criteriobrasil 0.1.0
 
