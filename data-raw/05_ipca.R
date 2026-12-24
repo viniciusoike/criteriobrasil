@@ -39,9 +39,8 @@ ipca <- tibble::tibble(
 ) |>
   dplyr::filter(is.na(date) | date >= ipca_start)
 
-# At least one month is expected, so an empty series also fails here.
-ipca_months <- seq(ipca_start, by = "month", length.out = max(nrow(ipca), 1L))
-if (!isTRUE(all.equal(ipca$date, ipca_months))) {
+ipca_months <- seq(ipca_start, by = "month", length.out = nrow(ipca))
+if (nrow(ipca) == 0L || !identical(ipca$date, ipca_months)) {
   cli::cli_abort("The IPCA months are not consecutive from {ipca_start}.")
 }
 
@@ -51,6 +50,15 @@ if (!all(is.finite(ipca$index) & ipca$index > 0)) {
 
 # Loading first keeps the table registry that 04_build.R writes to this file.
 load("R/sysdata.rda")
+
+# IBGE does not normally revise the index, so a new series only adds months.
+# If it does publish a revision, confirm it before removing this check.
+if (!identical(head(ipca, nrow(.cceb_ipca)), .cceb_ipca)) {
+  cli::cli_abort(
+    "The IPCA series is shorter than the embedded one or changes its values."
+  )
+}
+
 .cceb_ipca <- ipca
 
 usethis::use_data(

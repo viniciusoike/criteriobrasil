@@ -210,6 +210,13 @@ test_that("x must be numeric", {
   }
 })
 
+test_that("integer64 is rejected, since its bits read as doubles without bit64", {
+  int64 <- structure(5e-322, class = "integer64")
+
+  .expect_deflate_error(deflate_brl(int64, from = 2022, to = 2023), "x")
+  .expect_deflate_error(deflate_brl(100, from = int64, to = 2023), "from")
+})
+
 test_that("from and to must be whole-number years or Dates", {
   invalid <- list(
     "2022",
@@ -253,6 +260,8 @@ test_that("the embedded IPCA is a complete monthly series from July 1994", {
   )
   expect_true(all(is.finite(ipca$index) & ipca$index > 0))
   expect_equal(ipca$index[c(1L, 389L)], c(915.93, 7734.33))
+  # Sum of the 389 values in the IBGE response, so that no month can change.
+  expect_equal(sum(ipca$index[1:389]), 1413663.31, tolerance = 1e-9)
 
   # The table registry shares sysdata.rda with the series.
   expect_identical(

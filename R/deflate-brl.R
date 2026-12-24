@@ -42,7 +42,7 @@
 #'
 #' @export
 deflate_brl <- function(x, from, to) {
-  if (!is.numeric(x) && !.is_missing_logical(x)) {
+  if (!.is_plain_numeric(x) && !.is_missing_logical(x)) {
     cli::cli_abort(
       c(
         "{.arg x} must be a numeric vector.",
@@ -65,11 +65,16 @@ deflate_brl <- function(x, from, to) {
   return(is.logical(x) && all(is.na(x)))
 }
 
+# Without bit64 loaded, base R reads the bits of an integer64 as doubles.
+.is_plain_numeric <- function(x) {
+  return(is.numeric(x) && !inherits(x, "integer64"))
+}
+
 # IPCA index of each period: the annual mean for years, the month for Dates.
 .ipca_index <- function(period, arg, size, call = rlang::caller_env()) {
   is_date <- inherits(period, "Date")
   is_year <- .is_missing_logical(period)
-  if (is.numeric(period)) {
+  if (.is_plain_numeric(period)) {
     is_year <- all(is.finite(period) | is.na(period)) &&
       all(period == floor(period), na.rm = TRUE)
   }
