@@ -17,6 +17,7 @@ Imports:
 Suggests:
     digest,
     dplyr,
+    gt (>= 0.10.0),
     httr2,
     pdftools,
     purrr,
