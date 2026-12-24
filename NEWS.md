@@ -1,3 +1,7 @@
+# criteriobrasil (development version)
+
+- Added `cceb_edition_for()` to find the CCEB edition in force on a given date.
+
 # criteriobrasil 0.1.0
 
 - Added `cceb_get()` to download clean CCEB tables from GitHub release assets.
