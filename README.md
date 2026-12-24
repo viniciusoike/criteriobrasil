@@ -8,8 +8,9 @@
 `criteriobrasil` provides tidy tables from the Brazilian Economic
 Classification Criterion (CCEB, or Critério Brasil), published by ABEP, and
 functions to apply them to survey data. The tables cover the scoring rules,
-class cutoffs, income estimates, and class distributions of the editions from
-2003 to 2026.
+class cutoffs, income estimates, and class distributions of editions published
+between 2003 and 2026. Not every table covers every edition, and
+`cceb_list_tables()` shows which ones each table has.
 
 The package is **experimental**. The function API and column layout may still
 change.
@@ -39,7 +40,7 @@ remotes::install_github("viniciusoike/criteriobrasil")
 | `cceb_get()` | Download a table |
 | `cceb_edition_for()` | Find the edition in force on a date |
 | `cceb_classify()` | Score and classify the households of a survey |
-| `cceb_score_table()` | Show the points, cutoffs, and class distribution of an edition as `gt` tables |
+| `cceb_score_table()` | Show the points, cutoffs, and class distribution of an edition as `gt` tables (requires `gt` 0.10.0 or later) |
 | `deflate_brl()` | Deflate amounts in reais by the IPCA |
 
 `cceb_list_tables()` and `deflate_brl()` work offline. The other functions
@@ -114,8 +115,8 @@ deflate_brl(income$income_mean, from = income$income_ref_year, to = 2025)
 
 ### Choose an edition
 
-An edition publishes income for an earlier year, so the edition in force on a
-date is not the one with that year's income.
+The income in an edition refers to an earlier year, so the edition in force on
+a date is not the one with that year's income.
 
 ``` r
 # Edition in force on 1 October 2023
