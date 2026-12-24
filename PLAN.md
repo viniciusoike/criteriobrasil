@@ -280,9 +280,10 @@ anterior ou igual à data. Uma base de 2010 aponta para
 `cceb_get("income", cceb_edition_for(as.Date("2010-06-15")))`.
 
 Deflação é função própria, não argumento: `deflate_brl()` parte de
-`income_ref_date`, não da data de publicação. A diferença entre
+`income_ref_year`, não da data de publicação. A diferença entre
 as duas é de um a três anos e é a origem da confusão: o documento de
-27/06/2024 publica renda da PNADC 2023.
+27/06/2024 publica renda da PNADC 2023. A âncora é a média anual do IPCA no
+ano de referência, decisão de 24/12/2026.
 
 ## Pipeline
 
@@ -379,8 +380,6 @@ alvo.
 
 ## Decisões em aberto
 
-- Mês âncora dentro do ano de referência da renda. Dezembro ou média anual.
-  A escolha vai numa coluna `income_ref_date`, não implícita no código.
 - Vigência dos arquivos sem "válidas a partir de", em especial
   `04_cceb_base_lse_2009.pdf`, que só pode ser inferida.
 - Se o modelo TRI descrito na apresentação de 04/12/2014 merece uma vignette
