@@ -57,8 +57,8 @@
 #' levels(class)[levels(class) %in% c("D", "E")] <- "DE"
 #' ```
 #'
-#' The published distribution of these editions keeps A1 and A2 and combines only
-#' D and E, so skip the first line to join it.
+#' The published distribution of these editions keeps A1 and A2 and combines
+#' only D and E, so skip the first line to join it.
 #'
 #' Classes are not comparable across regimes. The editions of 2003, 2008 to
 #' 2014, 2015 to 2024, and 2026 use different items, points, and cutoffs.
