@@ -63,7 +63,8 @@ edition, whose lowest class starts at 1 point.
 
 In the 2013 and 2014 editions, the published income has the classes A and DE,
 while the cutoffs have A1, A2, D, and E. Combine the classes before you join
-the two, or the join drops those households. With \code{class <- result$cceb_class}:
+the two, or the join drops those households. With
+\code{class <- result$cceb_class}:
 
 \if{html}{\out{<div class="sourceCode r">}}\preformatted{levels(class)[levels(class) \%in\% c("A1", "A2")] <- "A"
 levels(class)[levels(class) \%in\% c("D", "E")] <- "DE"
