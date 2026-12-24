@@ -1,4 +1,4 @@
-# criteriobrasil
+# criteriobrasil <img src="man/figures/logo.png" align="right" height="139" alt="criteriobrasil hex logo" />
 
 <!-- badges: start -->
 [![R-CMD-check](https://github.com/viniciusoike/criteriobrasil/actions/workflows/R-CMD-check.yaml/badge.svg)](https://github.com/viniciusoike/criteriobrasil/actions/workflows/R-CMD-check.yaml)
