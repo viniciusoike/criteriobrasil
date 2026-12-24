@@ -89,6 +89,9 @@ levels(class)[levels(class) %in% c("D", "E")] <- "DE"
 class
 ```
 
+The distribution of these editions keeps A1 and A2, so combine only D and E to
+join it.
+
 ## Cutoffs are points, not income
 
 A household earns points for what it has and for the education of the

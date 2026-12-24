@@ -63,13 +63,14 @@ edition, whose lowest class starts at 1 point.
 
 In the 2013 and 2014 editions, the published income has the classes A and DE,
 while the cutoffs have A1, A2, D, and E. Combine the classes before you join
-the two, or the join drops those households:
+the two, or the join drops those households. With \code{class <- result$cceb_class}:
 
 \if{html}{\out{<div class="sourceCode r">}}\preformatted{levels(class)[levels(class) \%in\% c("A1", "A2")] <- "A"
 levels(class)[levels(class) \%in\% c("D", "E")] <- "DE"
 }\if{html}{\out{</div>}}
 
-The published distribution of these editions combines only D and E.
+The published distribution of these editions keeps A1 and A2 and combines only
+D and E, so skip the first line to join it.
 
 Classes are not comparable across regimes. The editions of 2003, 2008 to
 2014, 2015 to 2024, and 2026 use different items, points, and cutoffs.

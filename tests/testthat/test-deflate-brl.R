@@ -140,6 +140,11 @@ test_that("SPSS missing codes return NA, with or without haven loaded", {
     deflate_brl(x, from = 2022, to = 2023),
     c(1000 * .mean_2023 / .mean_2022, NA, NA, NA)
   )
+  # The attributes mean nothing on a plain number.
+  expect_equal(
+    deflate_brl(structure(20, na_values = 20), from = 2023, to = 2023),
+    20
+  )
 })
 
 test_that("deflate_brl works on a reference year column in mutate()", {

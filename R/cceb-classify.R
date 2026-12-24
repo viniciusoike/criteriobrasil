@@ -49,14 +49,15 @@
 #'
 #' In the 2013 and 2014 editions, the published income has the classes A and DE,
 #' while the cutoffs have A1, A2, D, and E. Combine the classes before you join
-#' the two, or the join drops those households:
+#' the two, or the join drops those households. With `class <- result$cceb_class`:
 #'
 #' ```r
 #' levels(class)[levels(class) %in% c("A1", "A2")] <- "A"
 #' levels(class)[levels(class) %in% c("D", "E")] <- "DE"
 #' ```
 #'
-#' The published distribution of these editions combines only D and E.
+#' The published distribution of these editions keeps A1 and A2 and combines only
+#' D and E, so skip the first line to join it.
 #'
 #' Classes are not comparable across regimes. The editions of 2003, 2008 to
 #' 2014, 2015 to 2024, and 2026 use different items, points, and cutoffs.
@@ -328,6 +329,10 @@ cceb_item_points <- function(values, points, column, call) {
 # SPSS missing codes are attributes of haven::labelled_spss(). `is.na()` only
 # sees them when haven is loaded.
 cceb_is_missing <- function(values) {
+  if (!inherits(values, "haven_labelled_spss")) {
+    return(is.na(values))
+  }
+
   range <- attr(values, "na_range", exact = TRUE)
   codes <- attr(values, "na_values", exact = TRUE)
   plain <- unclass(values)
