@@ -33,8 +33,8 @@
 #' only says whether the household has the item is not a count. The function
 #' cannot detect it, and households with two or more would score too low.
 #'
-#' A household with a missing value (`NA` or `NaN`) in any item gets `NA` in
-#' both columns. The function then gives a warning of class
+#' A household with a missing value (`NA`, `NaN`, or a missing code declared by
+#' `haven::labelled_spss()`) in any item gets `NA` in both columns. The function then gives a warning of class
 #' `criteriobrasil_missing_items` with the number of households and the items.
 #'
 #' Counts of 8 or more are scored as published, with a warning of class
@@ -45,6 +45,17 @@
 #' function then gives a warning of class
 #' `criteriobrasil_score_outside_cutoffs`. This happens to score 0 in the 2018
 #' edition, whose lowest class starts at 1 point.
+#'
+#' In the 2013 and 2014 editions, the published income has the classes A and DE,
+#' while the cutoffs have A1, A2, D, and E. Combine the classes before you join
+#' the two, or the join drops those households:
+#'
+#' ```r
+#' levels(class)[levels(class) %in% c("A1", "A2")] <- "A"
+#' levels(class)[levels(class) %in% c("D", "E")] <- "DE"
+#' ```
+#'
+#' The published distribution of these editions combines only D and E.
 #'
 #' Classes are not comparable across regimes. The editions of 2003, 2008 to
 #' 2014, 2015 to 2024, and 2026 use different items, points, and cutoffs.
@@ -252,8 +263,19 @@ cceb_validate_mapped_items <- function(
 # Points of one item for each household, `NA` where the value is missing.
 # `points` has the rows of that item in one edition.
 cceb_item_points <- function(values, points, column, call) {
+  # Without bit64 loaded, base R reads the bits of an integer64 as doubles.
+  if (inherits(values, "integer64")) {
+    cli::cli_abort(
+      c(
+        "Column {.field {column}} must not be {.cls integer64}.",
+        "i" = "Load bit64 and convert it with {.code as.numeric()}."
+      ),
+      call = call
+    )
+  }
+
   # Before any conversion, which would drop missing codes declared by a class.
-  missing <- is.na(values)
+  missing <- cceb_is_missing(values)
   if (is.factor(values)) {
     values <- as.character(values)
   } else if (is.numeric(values)) {
@@ -300,11 +322,26 @@ cceb_item_points <- function(values, points, column, call) {
   return(points$points[match(level, points$level)])
 }
 
+# SPSS missing codes are attributes of haven::labelled_spss(). `is.na()` only
+# sees them when haven is loaded.
+cceb_is_missing <- function(values) {
+  range <- attr(values, "na_range", exact = TRUE)
+  codes <- attr(values, "na_values", exact = TRUE)
+  plain <- unclass(values)
+
+  missing <- is.na(values) | plain %in% codes
+  if (!is.null(range)) {
+    missing <- missing | (plain >= range[[1L]] & plain <= range[[2L]])
+  }
+  return(missing)
+}
+
 # Surveys often store codes such as 9 or 99 for answers that are missing.
 cceb_warn_large_counts <- function(data, mapping, points) {
   items <- unique(points$variable[points$block == "count_item"])
-  large <- lapply(data[mapping[items]], function(values) {
-    return(!is.na(values) & as.numeric(values) >= 8)
+  large <- lapply(mapping[items], function(column) {
+    values <- data[[column]]
+    return(!cceb_is_missing(values) & as.numeric(values) >= 8)
   })
   households <- sum(Reduce(`|`, large))
 

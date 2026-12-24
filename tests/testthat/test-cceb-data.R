@@ -143,6 +143,24 @@ test_that("cceb_get memoizes a downloaded asset within the session", {
   expect_identical(downloads, 1L)
 })
 
+# data.table's `:=` and `set()` write to the columns in place.
+test_that("tables from cceb_get share no memory with the session cache", {
+  .mock_cceb_release()
+
+  for (edition in list("all", 2026)) {
+    first <- cceb_get("cutoffs", edition = edition)
+    second <- cceb_get("cutoffs", edition = edition)
+
+    for (column in names(first)) {
+      expect_false(
+        rlang::obj_address(first[[column]]) ==
+          rlang::obj_address(second[[column]])
+      )
+    }
+    expect_identical(first, second)
+  }
+})
+
 test_that("cceb_get reports download and asset errors", {
   .clear_cceb_asset_cache()
   testthat::local_mocked_bindings(
