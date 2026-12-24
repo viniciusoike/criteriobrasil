@@ -1,5 +1,6 @@
 # criteriobrasil (development version)
 
+- Added `cceb_edition_for()` to find the CCEB edition in force on a given date.
 - Added `cceb_classify()` to score and classify the households of a survey.
 - Added `cceb_score_table()` to show the points, cutoffs, and class distribution of an edition as `gt` tables.
 
