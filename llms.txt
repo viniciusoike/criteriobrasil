@@ -1,0 +1,112 @@
+# criteriobrasil
+
+`criteriobrasil` provides tidy tables from the Brazilian Economic
+Classification Criterion (CCEB, or Critério Brasil), published by ABEP.
+It includes the scoring rules, class cutoffs, income estimates, and
+geographic distribution for the ingested editions, plus edition metadata
+in a consistent R interface.
+
+The package is currently **experimental**. The data tables are in place,
+but the function API and column layout may still change.
+
+## Installation
+
+Install the release from R-universe:
+
+``` r
+
+install.packages(
+  "criteriobrasil",
+  repos = c("https://viniciusoike.r-universe.dev", "https://cloud.r-project.org")
+)
+```
+
+The development version is on GitHub:
+
+``` r
+
+remotes::install_github("viniciusoike/criteriobrasil")
+```
+
+## Example
+
+The package provides five tables: `editions`, `points`, `cutoffs`,
+`income`, and `distribution`.
+
+``` r
+
+library(criteriobrasil)
+
+# Tables and editions currently available
+cceb_list_tables()
+
+# Class cutoffs for the 2026 edition
+cceb_get("cutoffs", edition = 2026)
+```
+
+The vignette [Which edition should I
+use?](https://viniciusoike.github.io/criteriobrasil/articles/which-edition.html)
+explains how to choose an edition for a survey or an income figure.
+
+## Data workflow
+
+The source and build workflow in `data-raw/` downloads the ABEP PDFs
+without versioning them, records their hashes in a manifest, extracts
+each CCEB regime, validates the tables, and prepares the release assets:
+
+1.  download the ABEP PDFs and update `manifest.csv`;
+2.  extract each CCEB regime;
+3.  validate table integrity and compare every result with a source
+    fingerprint;
+4.  write the internal table registry and prepare the `.rds` release
+    assets.
+
+Each package version downloads the tables from a fixed GitHub release
+tag. The package itself contains only the table registry and the monthly
+IPCA series that
+[`deflate_brl()`](https://viniciusoike.github.io/criteriobrasil/reference/deflate_brl.md)
+uses.
+
+Downloaded PDFs are ignored by Git and are never committed to the
+package.
+
+# Package index
+
+## Get the tables
+
+List and download the published tables
+
+- [`cceb_list_tables()`](https://viniciusoike.github.io/criteriobrasil/reference/cceb_list_tables.md)
+  : List available CCEB tables
+- [`cceb_get()`](https://viniciusoike.github.io/criteriobrasil/reference/cceb_get.md)
+  : Get a CCEB table
+
+## Choose an edition
+
+Find the edition in force on a date
+
+- [`cceb_edition_for()`](https://viniciusoike.github.io/criteriobrasil/reference/cceb_edition_for.md)
+  : Find the CCEB edition in force on a date
+
+## Classify households
+
+Apply and show the scoring rules of an edition
+
+- [`cceb_classify()`](https://viniciusoike.github.io/criteriobrasil/reference/cceb_classify.md)
+  : Classify the households of a survey
+- [`cceb_score_table()`](https://viniciusoike.github.io/criteriobrasil/reference/cceb_score_table.md)
+  : Show the scoring rules of a CCEB edition
+
+## Deflate income
+
+Bring amounts in reais to the same prices
+
+- [`deflate_brl()`](https://viniciusoike.github.io/criteriobrasil/reference/deflate_brl.md)
+  : Deflate amounts in reais by the IPCA
+
+# Articles
+
+### Articles
+
+- [Which edition should I
+  use?](https://viniciusoike.github.io/criteriobrasil/articles/which-edition.md):
