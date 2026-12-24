@@ -18,23 +18,29 @@ depends on what you want to do.
 
 | To do this | Use this edition |
 |:-----------|:-----------------|
-| Classify the households of a survey | The edition in force when the survey was in the field, if the survey asked all the items of that edition |
+| Classify the households of a survey | The edition in force when the survey was in the field, if the survey asked all its items. Otherwise, the edition whose items the survey asked |
 | Compare a sample with a published class distribution | The edition that published the distribution, also to score the sample |
 | Find the mean income of the classes in a year | The edition whose `income_ref_year` is that year |
-| Compare classes over time | One edition for all years |
+| Compare class shares over time | One edition to score the surveys of all years |
 
 These rules are recommendations of this package, not of ABEP, which publishes
 the criterion.
 
 The last rule exists because classes are not comparable across regimes. A
-regime is a group of editions with the same items, points, and classes. There
-are four: 2003, 2008 to 2014, 2015 to 2024, and 2026. The `regime` column of
-the `editions` table is coarser and puts 2003 together with 2008 to 2014.
+regime is a group of editions with the same items and points. There are four:
+2003, 2008 to 2014, 2015 to 2024, and 2026. The `regime` column of the
+`editions` table is coarser and puts 2003 together with 2008 to 2014. Within a
+regime, every edition gives a household the same class, with one exception: the
+2018 edition leaves a score of 0 without a class.
+
+A published distribution has its own geography and reference year. Before you
+compare your sample with it, match the columns `geo_level` and `ref_year` of
+`cceb_get("distribution")`, which can differ within one edition.
 
 ## The edition in force is not the edition with that year's income
 
 Suppose a survey was in the field on 1 October 2023. `cceb_edition_for()`
-returns the edition in force on that date.
+takes a `Date` and returns the edition in force on it.
 
 ```{r}
 #| label: edition-in-force
@@ -44,7 +50,7 @@ cceb_edition_for(as.Date("2023-10-01"))
 ```
 
 Use that edition to classify the households, but not to look up the mean income
-of 2023. Each edition publishes income for an earlier year.
+of 2023. Editions publish income for an earlier year.
 
 ```{r}
 #| label: income-years
@@ -63,10 +69,12 @@ knitr::kable(lookup)
 The 2022 edition carries income of 2021. Income of 2023 is in the 2024 edition,
 which was not yet in force during the survey.
 
-The table has two special cases. The 2009 edition publishes income for two
+Some cases need care. The 2009 edition publishes income for two
 years, so filter it by `income_ref_year`. The 2015 edition has no income table,
 and `cceb_get("income", edition = 2015)` is an error. Some years, such as 2022,
-have no published income in any edition.
+have no published income in any edition. The effective dates of the 2011 and
+2016 editions are inferred, as the column `effective_date_source` of `editions`
+shows.
 
 ## Cutoffs are points, not income
 
@@ -143,27 +151,32 @@ and that the classes overlap. The warning is in the
 [PDF of the 2026 edition](`r editions$url_pt[editions$edition_id == 2026]`), and
 the `url_pt` column of `editions` links to the others.
 
+Do not average these means with the published class shares to get a national
+mean income. From the 2016 edition on, the two tables come from different surveys.
+
 ## The unit is the household
 
 The criterion classifies households, not persons or families. If your microdata
-have one row per person, keep the row of the householder before you classify, as
-in `persons[persons$relationship == "householder", ]`. That row must also carry
-the household's items.
-
-Shares of classes then use household weights, not person weights.
+have one row per person, keep only the row of the householder before you
+classify, and make sure that it carries the household's items. Then use household
+weights for the class shares.
 
 ```{r}
 #| label: weighted-shares
 prop.table(xtabs(weight ~ cceb_class, data = classified))
 ```
 
+`xtabs()` drops households without a class, such as those with a missing item, so
+these are shares of the classified households. Add `addNA = TRUE` to count the
+others.
+
 The published income changed its unit. In the table of editions above, `concept`
 is `family` up to the 2014 edition and `household` from the 2016 edition on.
 
 ## Compare income at constant prices
 
-Published income is in the prices of its reference year. Deflate it with
-`deflate_brl()`, with `income_ref_year` as `from` and the same `to` for every
+ABEP publishes a reference year for income, and this package treats the amounts
+as average prices of that year. Deflate them with `deflate_brl()`, with `income_ref_year` as `from` and the same `to` for every
 edition. This example uses average 2025 prices and three editions that report
 household income.
 
@@ -181,7 +194,8 @@ knitr::kable(round(real_income))
 ```
 
 The columns for 2017 and 2023 come from the same regime, so they use the same
-items and points. The column for 2025 comes from the 2026 regime, which sorts
-households into classes by other rules. The change from 2023 to 2025 therefore
-mixes the change in income with the change in who belongs to each class. Do not
-read it as a change in living standards alone.
+items and points. Even so, households change class between those years, so the
+mean of a class can fall while no household gets poorer. The column for 2025 comes
+from the 2026 regime, which sorts households into classes by other rules. From
+2023 to 2025, the new rules also change who belongs to each class. Do not read
+either change as a change in living standards alone.
