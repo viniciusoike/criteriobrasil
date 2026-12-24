@@ -5,7 +5,6 @@
 - Added `cceb_score_table()` to show the points, cutoffs, and class distribution of an edition as `gt` tables.
 - Added `deflate_brl()` to deflate amounts in reais with an embedded monthly IPCA series.
 - Added the vignette "Which edition should I use?".
-- Fixed `cceb_get()` with `edition = "all"`, where editing the result in place with `data.table` also changed later results.
 
 # criteriobrasil 0.1.0
 
