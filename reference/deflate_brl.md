@@ -32,7 +32,8 @@ IBGE, SIDRA table 1737, variable 2266 (index, December 1993 = 100):
 
 An unnamed, unrounded double vector with the length of `x`, equal to
 `x * index(to) / index(from)`. Missing values in `x`, `from`, or `to`
-return `NA` without a warning.
+return `NA` without a warning, and so do missing codes in `x` declared
+by `haven::labelled_spss()`.
 
 ## Details
 

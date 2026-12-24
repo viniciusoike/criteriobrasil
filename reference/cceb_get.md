@@ -38,6 +38,12 @@ inspect effective dates and reference years.
 The function returns the released data without renaming, reordering, or
 transforming columns. It only filters rows by `edition_id`.
 
+The 2013 and 2014 editions publish fewer classes for income and
+distribution than for the cutoffs. Income combines A1 and A2 as A, and
+both tables combine D and E as DE.
+[`cceb_classify()`](https://viniciusoike.github.io/criteriobrasil/reference/cceb_classify.md)
+shows how to combine them in a survey.
+
 ## Examples
 
 ``` r

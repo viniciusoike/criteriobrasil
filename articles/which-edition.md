@@ -88,6 +88,24 @@ as 2022, have no published income in any edition. The effective dates of
 the 2011 and 2016 editions are inferred, as the column
 `effective_date_source` of `editions` shows.
 
+The 2013 and 2014 editions publish income for the classes A and DE, but
+their cutoffs give A1, A2, D, and E. Combine the classes of your survey
+before you join the two, or the join drops those households. `class`
+stands for your `cceb_class` column.
+
+``` r
+
+class <- factor(c("A2", "B1", "E"), levels = c("A1", "A2", "B1", "D", "E"))
+levels(class)[levels(class) %in% c("A1", "A2")] <- "A"
+levels(class)[levels(class) %in% c("D", "E")] <- "DE"
+class
+#> [1] A  B1 DE
+#> Levels: A B1 DE
+```
+
+The distribution of these editions keeps A1 and A2, so combine only D
+and E to join it.
+
 ## Cutoffs are points, not income
 
 A household earns points for what it has and for the education of the

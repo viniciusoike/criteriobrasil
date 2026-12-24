@@ -75,7 +75,8 @@ index of its month, whatever the day.</p></dd>
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
     <p>An unnamed, unrounded double vector with the length of <code>x</code>, equal to
 <code>x * index(to) / index(from)</code>. Missing values in <code>x</code>, <code>from</code>, or <code>to</code>
-return <code>NA</code> without a warning.</p>
+return <code>NA</code> without a warning, and so do missing codes in <code>x</code> declared by
+<code>haven::labelled_spss()</code>.</p>
     </div>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>

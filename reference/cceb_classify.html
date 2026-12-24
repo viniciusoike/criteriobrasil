@@ -87,9 +87,10 @@ such as 1 for yes and 2 for no, are errors. Recode them first.</p></li>
 <code>washing_machine</code> is a count in 2024 and binary in 2026. A 0/1 column that
 only says whether the household has the item is not a count. The function
 cannot detect it, and households with two or more would score too low.</p>
-<p>A household with a missing value (<code>NA</code> or <code>NaN</code>) in any item gets <code>NA</code> in
-both columns. The function then gives a warning of class
-<code>criteriobrasil_missing_items</code> with the number of households and the items.</p>
+<p>A household with a missing value (<code>NA</code>, <code>NaN</code>, or a missing code declared by
+<code>haven::labelled_spss()</code>) in any item gets <code>NA</code> in both columns. The function
+then gives a warning of class <code>criteriobrasil_missing_items</code> with the number
+of households and the items.</p>
 <p>Counts of 8 or more are scored as published, with a warning of class
 <code>criteriobrasil_large_counts</code>, because they are often codes for missing
 answers.</p>
@@ -97,6 +98,14 @@ answers.</p>
 function then gives a warning of class
 <code>criteriobrasil_score_outside_cutoffs</code>. This happens to score 0 in the 2018
 edition, whose lowest class starts at 1 point.</p>
+<p>In the 2013 and 2014 editions, the published income has the classes A and DE,
+while the cutoffs have A1, A2, D, and E. Combine the classes before you join
+the two, or the join drops those households. With
+<code>class &lt;- result$cceb_class</code>:</p>
+<p></p><div class="sourceCode r"><pre><code><span><span class="fu"><a href="https://rdrr.io/r/base/levels.html" class="external-link">levels</a></span><span class="op">(</span><span class="va">class</span><span class="op">)</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/levels.html" class="external-link">levels</a></span><span class="op">(</span><span class="va">class</span><span class="op">)</span> <span class="op"><a href="https://rdrr.io/r/base/match.html" class="external-link">%in%</a></span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"A1"</span>, <span class="st">"A2"</span><span class="op">)</span><span class="op">]</span> <span class="op">&lt;-</span> <span class="st">"A"</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/levels.html" class="external-link">levels</a></span><span class="op">(</span><span class="va">class</span><span class="op">)</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/levels.html" class="external-link">levels</a></span><span class="op">(</span><span class="va">class</span><span class="op">)</span> <span class="op"><a href="https://rdrr.io/r/base/match.html" class="external-link">%in%</a></span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"D"</span>, <span class="st">"E"</span><span class="op">)</span><span class="op">]</span> <span class="op">&lt;-</span> <span class="st">"DE"</span></span></code></pre><p></p></div>
+<p>The published distribution of these editions keeps A1 and A2 and combines
+only D and E, so skip the first line to join it.</p>
 <p>Classes are not comparable across regimes. The editions of 2003, 2008 to
 2014, 2015 to 2024, and 2026 use different items, points, and cutoffs.</p>
     </div>

@@ -265,13 +265,26 @@ is an error. Some years, such as 2022, have no published income in any
 edition. The effective dates of the 2011 and 2016 editions are inferred,
 as the column <code>effective_date_source</code> of
 <code>editions</code> shows.</p>
+<p>The 2013 and 2014 editions publish income for the classes A and DE,
+but their cutoffs give A1, A2, D, and E. Combine the classes of your
+survey before you join the two, or the join drops those households.
+<code>class</code> stands for your <code>cceb_class</code> column.</p>
+<div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">class</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/factor.html" class="external-link">factor</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"A2"</span>, <span class="st">"B1"</span>, <span class="st">"E"</span><span class="op">)</span>, levels <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"A1"</span>, <span class="st">"A2"</span>, <span class="st">"B1"</span>, <span class="st">"D"</span>, <span class="st">"E"</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/levels.html" class="external-link">levels</a></span><span class="op">(</span><span class="va">class</span><span class="op">)</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/levels.html" class="external-link">levels</a></span><span class="op">(</span><span class="va">class</span><span class="op">)</span> <span class="op"><a href="https://rdrr.io/r/base/match.html" class="external-link">%in%</a></span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"A1"</span>, <span class="st">"A2"</span><span class="op">)</span><span class="op">]</span> <span class="op">&lt;-</span> <span class="st">"A"</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/levels.html" class="external-link">levels</a></span><span class="op">(</span><span class="va">class</span><span class="op">)</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/levels.html" class="external-link">levels</a></span><span class="op">(</span><span class="va">class</span><span class="op">)</span> <span class="op"><a href="https://rdrr.io/r/base/match.html" class="external-link">%in%</a></span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"D"</span>, <span class="st">"E"</span><span class="op">)</span><span class="op">]</span> <span class="op">&lt;-</span> <span class="st">"DE"</span></span>
+<span><span class="va">class</span></span>
+<span><span class="co">#&gt; [1] A  B1 DE</span></span>
+<span><span class="co">#&gt; Levels: A B1 DE</span></span></code></pre></div>
+<p>The distribution of these editions keeps A1 and A2, so combine only D
+and E to join it.</p>
 </div>
 <div class="section level2">
 <h2 id="cutoffs-are-points-not-income">Cutoffs are points, not income<a class="anchor" aria-label="anchor" href="#cutoffs-are-points-not-income"></a>
 </h2>
 <p>A household earns points for what it has and for the education of the
 householder. The sum of the points decides the class.</p>
-<div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">cutoffs</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/cceb_get.html">cceb_get</a></span><span class="op">(</span><span class="st">"cutoffs"</span>, edition <span class="op">=</span> <span class="fl">2026</span><span class="op">)</span></span>
 <span><span class="fu">knitr</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/knitr/man/kable.html" class="external-link">kable</a></span><span class="op">(</span><span class="va">cutoffs</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"class"</span>, <span class="st">"points_min"</span>, <span class="st">"points_max"</span><span class="op">)</span><span class="op">]</span><span class="op">)</span></span></code></pre></div>
 <table class="table">
@@ -316,7 +329,7 @@ householder. The sum of the points decides the class.</p>
 <p>The three households below are invented. The columns
 <code>income</code> and <code>weight</code> are there for the next
 sections, and <code><a href="../reference/cceb_classify.html">cceb_classify()</a></code> does not use them.</p>
-<div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">households</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span></span>
 <span>  household <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"a"</span>, <span class="st">"b"</span>, <span class="st">"c"</span><span class="op">)</span>,</span>
 <span>  n_bathrooms <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1</span>, <span class="fl">2</span>, <span class="fl">1</span><span class="op">)</span>,</span>
@@ -366,7 +379,7 @@ must cover every item of the edition.
 </h2>
 <p>The published income is the mean income of each class, estimated
 after the households were classified.</p>
-<div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">income_2026</span> <span class="op">&lt;-</span> <span class="va">income</span><span class="op">[</span><span class="va">income</span><span class="op">$</span><span class="va">edition_id</span> <span class="op">==</span> <span class="fl">2026</span>, <span class="op">]</span></span>
 <span><span class="fu">knitr</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/knitr/man/kable.html" class="external-link">kable</a></span><span class="op">(</span><span class="va">income_2026</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"class"</span>, <span class="st">"income_mean"</span>, <span class="st">"income_ref_year"</span><span class="op">)</span><span class="op">]</span><span class="op">)</span></span></code></pre></div>
 <table class="table">
@@ -426,7 +439,7 @@ different surveys.</p>
 microdata have one row per person, keep only the row of the householder
 before you classify, and make sure that it carries the household’s
 items. Then use household weights for the class shares.</p>
-<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/proportions.html" class="external-link">prop.table</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/xtabs.html" class="external-link">xtabs</a></span><span class="op">(</span><span class="va">weight</span> <span class="op">~</span> <span class="va">cceb_class</span>, data <span class="op">=</span> <span class="va">classified</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="co">#&gt; cceb_class</span></span>
 <span><span class="co">#&gt;         A        B1        B2        C1        C2        DE </span></span>
@@ -447,7 +460,7 @@ the amounts as average prices of that year. Deflate them with
 <code>from</code> and the same <code>to</code> for every edition. This
 example uses average 2025 prices and three editions that report
 household income.</p>
-<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">selected</span> <span class="op">&lt;-</span> <span class="va">income</span><span class="op">[</span><span class="va">income</span><span class="op">$</span><span class="va">edition_id</span> <span class="op"><a href="https://rdrr.io/r/base/match.html" class="external-link">%in%</a></span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">2018</span>, <span class="fl">2024</span>, <span class="fl">2026</span><span class="op">)</span>, <span class="op">]</span></span>
 <span><span class="va">selected</span><span class="op">$</span><span class="va">income_real</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/deflate_brl.html">deflate_brl</a></span><span class="op">(</span></span>
 <span>  <span class="va">selected</span><span class="op">$</span><span class="va">income_mean</span>,</span>
