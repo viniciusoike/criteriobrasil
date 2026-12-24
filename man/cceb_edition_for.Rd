@@ -11,7 +11,7 @@ cceb_edition_for(date)
 }
 \value{
 An unnamed integer vector of edition identifiers, with the same
-length and order as \code{date}. Missing dates return \code{NA}.
+length and order as \code{date}. Missing dates return \code{NA} without a warning.
 }
 \description{
 Returns the edition in force on each date, which is the last edition whose
@@ -23,13 +23,19 @@ that year. For example, the 2024 edition publishes income data for 2023. Use
 \code{cceb_get("editions", edition = "all")} to compare effective dates and
 reference years.
 
+Not every table covers every edition. The 2015 edition, for example, has no
+income table, so \code{cceb_get("income", edition = 2015)} is an error. See
+\code{\link[=cceb_list_tables]{cceb_list_tables()}} for the editions of each table. \code{\link[=cceb_get]{cceb_get()}} takes one
+edition at a time.
+
 Dates before the first edition return \code{NA} with a warning of class
 \code{criteriobrasil_date_before_first_edition}. Dates after the last effective
 date return the latest edition.
 
 The effective dates of some editions are inferred because the source does
 not state them. These editions are returned with a message of class
-\code{criteriobrasil_inferred_effective_date}.
+\code{criteriobrasil_inferred_effective_date}. For the editions of 2003 and 2008
+to 2010, the source gives only the year, and the table uses 1 January.
 
 The effective dates come from the \code{"editions"} table, which \code{\link[=cceb_get]{cceb_get()}}
 downloads once per R session.
