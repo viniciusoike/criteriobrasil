@@ -33,8 +33,8 @@ regimes. The editions of 2003, 2008 to 2014, 2015 to 2024, and 2026 use
 different items, points, and cutoffs.
 
 The footer of the last table gives the source and the effective date of the
-edition. The date is marked "data inferida" when the source does not state
-it.
+edition, or only the year when the edition is dated 1 January. The date is
+marked "data inferida" when the source does not state it.
 
 The tables show label text. For the item and level slugs, use
 \code{cceb_get("points", edition = ...)}.

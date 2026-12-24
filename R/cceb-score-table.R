@@ -22,8 +22,8 @@
 #' different items, points, and cutoffs.
 #'
 #' The footer of the last table gives the source and the effective date of the
-#' edition. The date is marked "data inferida" when the source does not state
-#' it.
+#' edition, or only the year when the edition is dated 1 January. The date is
+#' marked "data inferida" when the source does not state it.
 #'
 #' The tables show label text. For the item and level slugs, use
 #' `cceb_get("points", edition = ...)`.
@@ -42,7 +42,11 @@ cceb_score_table <- function(edition) {
   edition <- cceb_validate_edition(edition, required = TRUE)
   tables <- c("points", "cutoffs", "distribution", "editions")
   cceb_validate_availability(tables, edition)
-  rlang::check_installed("gt", reason = "to build the score tables.")
+  rlang::check_installed(
+    "gt",
+    reason = "to build the score tables.",
+    version = "0.10.0"
+  )
 
   data <- lapply(
     stats::setNames(tables, tables),
@@ -173,7 +177,8 @@ cceb_gt_distribution <- function(distribution) {
 }
 
 cceb_source_note <- function(edition) {
-  date <- format(edition$effective_date, "%d/%m/%Y")
+  # The table dates editions on 1 January when the source gives only the year.
+  date <- sub("^01/01/", "", format(edition$effective_date, "%d/%m/%Y"))
   inferred <- if (edition$effective_date_source == "inferred") {
     " (data inferida)"
   }

@@ -22,17 +22,24 @@
 #' column `variable`. The column `block` tells which values each item takes.
 #'
 #' * `count_item`: how many the household has, as non-negative whole numbers.
-#'   Values above 4 earn the points of 4.
+#'   Values above 4 earn the points of 4. Recode codes such as 9 or 99 for
+#'   "not informed" to `NA` first.
 #' * `binary_item` and `public_service`: `TRUE`/`FALSE` or 1/0. Other codings,
 #'   such as 1 for yes and 2 for no, are errors. Recode them first.
 #' * `education`: the slugs in the column `level`, as character or factor.
 #'
 #' The same item can change block between editions. For example,
-#' `washing_machine` is a count in 2024 and binary in 2026.
+#' `washing_machine` is a count in 2024 and binary in 2026. A 0/1 column that
+#' only says whether the household has the item is not a count. The function
+#' cannot detect it, and households with two or more would score too low.
 #'
 #' A household with a missing value (`NA` or `NaN`) in any item gets `NA` in
 #' both columns. The function then gives a warning of class
 #' `criteriobrasil_missing_items` with the number of households and the items.
+#'
+#' Counts of 8 or more are scored as published, with a warning of class
+#' `criteriobrasil_large_counts`, because they are often codes for missing
+#' answers.
 #'
 #' A score outside every published cutoff is kept, and its class is `NA`. The
 #' function then gives a warning of class
@@ -116,6 +123,8 @@ cceb_classify <- function(data, mapping, edition) {
     )
   }
 
+  cceb_warn_large_counts(data, mapping, points)
+
   outside <- score[!is.na(score) & is.na(class)]
   if (length(outside) > 0L) {
     cli::cli_warn(
@@ -191,6 +200,14 @@ cceb_validate_mapping <- function(mapping, data, call = rlang::caller_env()) {
     )
   }
 
+  columns <- intersect(mapping, names(data)[duplicated(names(data))])
+  if (length(columns) > 0L) {
+    cli::cli_abort(
+      "{.arg data} has more than one column named {.field {columns}}.",
+      call = call
+    )
+  }
+
   columns <- setdiff(mapping, names(data))
   if (length(columns) > 0L) {
     cli::cli_abort(
@@ -235,16 +252,18 @@ cceb_validate_mapped_items <- function(
 # Points of one item for each household, `NA` where the value is missing.
 # `points` has the rows of that item in one edition.
 cceb_item_points <- function(values, points, column, call) {
+  # Before any conversion, which would drop missing codes declared by a class.
+  missing <- is.na(values)
   if (is.factor(values)) {
     values <- as.character(values)
   } else if (is.numeric(values)) {
     values <- as.numeric(values)
   }
 
-  missing <- is.na(values)
   if (all(missing)) {
     return(rep(NA_integer_, length(values)))
   }
+  values[missing] <- NA
 
   block <- points$block[[1L]]
   valid <- switch(
@@ -260,7 +279,7 @@ cceb_item_points <- function(values, points, column, call) {
       block,
       count_item = "a non-negative whole number",
       education = "one of {.or {.val {points$level}}}",
-      "{.code TRUE}/{.code FALSE} or 1/0"
+      "{.code TRUE}/{.code FALSE} or 1/0, recoded if needed"
     )
     cli::cli_abort(
       c(
@@ -279,6 +298,31 @@ cceb_item_points <- function(values, points, column, call) {
     c("does_not_have", "has")[values + 1]
   )
   return(points$points[match(level, points$level)])
+}
+
+# Surveys often store codes such as 9 or 99 for answers that are missing.
+cceb_warn_large_counts <- function(data, mapping, points) {
+  items <- unique(points$variable[points$block == "count_item"])
+  large <- lapply(data[mapping[items]], function(values) {
+    return(!is.na(values) & as.numeric(values) >= 8)
+  })
+  households <- sum(Reduce(`|`, large))
+
+  if (households > 0L) {
+    items <- items[vapply(large, any, logical(1))]
+    cli::cli_warn(
+      c(
+        "{households} household{?s} {?has/have} counts of 8 or more, scored as
+        4 or more.",
+        "i" = "Items: {.val {items}}.",
+        "i" = "If these are codes for missing answers, recode them to
+        {.code NA}."
+      ),
+      class = "criteriobrasil_large_counts"
+    )
+  }
+
+  return(invisible())
 }
 
 cceb_is_count <- function(values) {

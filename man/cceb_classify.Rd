@@ -35,18 +35,25 @@ Points decide the class. Income is not an input, and mapping it is an error.
 column \code{variable}. The column \code{block} tells which values each item takes.
 \itemize{
 \item \code{count_item}: how many the household has, as non-negative whole numbers.
-Values above 4 earn the points of 4.
+Values above 4 earn the points of 4. Recode codes such as 9 or 99 for
+"not informed" to \code{NA} first.
 \item \code{binary_item} and \code{public_service}: \code{TRUE}/\code{FALSE} or 1/0. Other codings,
 such as 1 for yes and 2 for no, are errors. Recode them first.
 \item \code{education}: the slugs in the column \code{level}, as character or factor.
 }
 
 The same item can change block between editions. For example,
-\code{washing_machine} is a count in 2024 and binary in 2026.
+\code{washing_machine} is a count in 2024 and binary in 2026. A 0/1 column that
+only says whether the household has the item is not a count. The function
+cannot detect it, and households with two or more would score too low.
 
 A household with a missing value (\code{NA} or \code{NaN}) in any item gets \code{NA} in
 both columns. The function then gives a warning of class
 \code{criteriobrasil_missing_items} with the number of households and the items.
+
+Counts of 8 or more are scored as published, with a warning of class
+\code{criteriobrasil_large_counts}, because they are often codes for missing
+answers.
 
 A score outside every published cutoff is kept, and its class is \code{NA}. The
 function then gives a warning of class

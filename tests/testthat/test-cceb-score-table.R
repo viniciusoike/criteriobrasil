@@ -166,19 +166,28 @@
   expect_length(unique(decimals), 1L)
   edition <- published$edition_id[[1L]]
   if (edition %in% c(2009L, 2026L)) {
-    expect_identical(unique(decimals), c("2009" = 2L, "2026" = 1L)[[
-      as.character(edition)
-    ]])
+    expect_identical(
+      unique(decimals),
+      c("2009" = 2L, "2026" = 1L)[[
+        as.character(edition)
+      ]]
+    )
   }
 }
 
 .expect_footer_shown <- function(shown, edition) {
   row <- .read_fixture("editions", edition)
+  # The source gives only the year for several editions, and the release dates
+  # them on 1 January. The footer must not present that day as published.
   date <- format(row$effective_date, "%d/%m/%Y")
+  date <- sub("^01/01/", "", date)
+  expect_match(
+    shown$footer,
+    paste("Crit\u00e9rio Brasil", edition),
+    fixed = TRUE
+  )
   expect_match(shown$footer, "ABEP", fixed = TRUE)
-  expect_match(shown$footer, date, fixed = TRUE)
-  # The edition is stated on its own, not only as the year of the date.
-  expect_match(sub(date, "", shown$footer, fixed = TRUE), as.character(edition))
+  expect_match(shown$footer, paste("Em vigor desde", date), fixed = TRUE)
   expect_identical(
     grepl("data inferida", shown$footer, fixed = TRUE),
     edition %in% c(2011L, 2016L)

@@ -157,7 +157,7 @@
   # Rows: minimum, maximum, DE/C2 border (34 | 35), B1/A border (72 | 73).
   households <- data.frame(
     automobiles = c(0L, 4L, 0L, 0L, 1L, 1L),
-    refrigerators = c(0, 9, 1, 1, 2, 2),
+    refrigerators = c(0, 7, 1, 1, 2, 2),
     personal_computers = c(0, 4, 0, 0, 2, 2),
     bathrooms = c(0, 4, 1, 1, 2, 2),
     dishwasher = c(FALSE, TRUE, FALSE, FALSE, TRUE, TRUE),
@@ -287,6 +287,51 @@ test_that("every level adds its published points in every edition", {
   }
 })
 
+test_that("every class follows the published cutoffs in every edition", {
+  .local_cceb_release()
+  all_points <- readRDS(test_path("fixtures", "cceb_points.rds"))
+  all_cutoffs <- readRDS(test_path("fixtures", "cceb_cutoffs.rds"))
+
+  for (edition in unique(all_points$edition_id)) {
+    points <- all_points[all_points$edition_id == edition, ]
+    cutoffs <- all_cutoffs[all_cutoffs$edition_id == edition, ]
+    items <- unique(points$variable)
+    top <- table(factor(points$variable, items)) - 1L
+
+    # Households climb from the lowest to the highest level of every item, one
+    # step at a time, first item by item and then across items.
+    steps <- unlist(lapply(items, \(item) rep(item, top[[item]])))
+    climb <- function(steps) {
+      counts <- vapply(
+        items,
+        \(item) cumsum(c(0, steps == item)),
+        numeric(length(steps) + 1)
+      )
+      return(as.data.frame(counts))
+    }
+    across <- order(sequence(as.integer(top)))
+    survey <- rbind(climb(steps), climb(steps[across]), climb(rev(steps)))
+    slugs <- points$level[points$block == "education"]
+    survey$householder_education <- slugs[survey$householder_education + 1]
+
+    result <- suppressWarnings(
+      cceb_classify(survey, stats::setNames(items, items), edition = edition),
+      classes = "criteriobrasil_score_outside_cutoffs"
+    )
+
+    expected <- vapply(
+      result$cceb_score,
+      function(score) {
+        inside <- score >= cutoffs$points_min & score <= cutoffs$points_max
+        return(if (any(inside)) cutoffs$class[inside] else NA_character_)
+      },
+      character(1)
+    )
+    expect_identical(as.character(result$cceb_class), expected, label = edition)
+    expect_setequal(stats::na.omit(expected), cutoffs$class)
+  }
+})
+
 
 # Shape of the result ---------------------------------------------------------
 
@@ -305,6 +350,17 @@ test_that("the result keeps the input and appends the two columns", {
     expect_type(result$cceb_score, "integer")
     expect_s3_class(result$cceb_class, "factor")
   }
+})
+
+test_that("a grouped data frame stays grouped", {
+  skip_if_not_installed("dplyr")
+  .local_cceb_release()
+  survey <- dplyr::group_by(.survey_2026(), v08)
+
+  result <- cceb_classify(survey, .mapping_2026, edition = 2026)
+
+  expect_identical(dplyr::group_vars(result), "v08")
+  expect_identical(result$cceb_score, .score_2026)
 })
 
 test_that("class levels are all the classes of the edition, in order", {
@@ -533,6 +589,46 @@ test_that("NaN counts as missing", {
   expect_identical(result$cceb_score, replace(.score_2026, 2, NA))
 })
 
+test_that("values that their class declares missing count as missing", {
+  .local_cceb_release()
+  # Like haven::labelled_spss(), where is.na() is TRUE for declared codes.
+  registerS3method(
+    "is.na",
+    "test_declared_missing",
+    \(x) unclass(x) == 9,
+    envir = asNamespace("base")
+  )
+  survey <- .survey_2026()
+  survey$v04 <- structure(
+    replace(survey$v04, 2, 9),
+    class = "test_declared_missing"
+  )
+
+  run <- .collect_warnings(cceb_classify(survey, .mapping_2026, edition = 2026))
+
+  expect_identical(run$value$cceb_score, replace(.score_2026, 2, NA))
+  expect_length(run$warnings, 1L)
+  expect_s3_class(run$warnings[[1]], "criteriobrasil_missing_items")
+})
+
+test_that("counts that look like missing codes give one warning", {
+  .local_cceb_release()
+  survey <- .survey_2026()
+  survey$v04[2:3] <- c(99, 8)
+  survey$v01[2] <- 9L
+
+  run <- .collect_warnings(cceb_classify(survey, .mapping_2026, edition = 2026))
+
+  expect_identical(run$value$cceb_score[2:3], c(100L, 45L))
+  expect_length(run$warnings, 1L)
+  expect_s3_class(run$warnings[[1]], "criteriobrasil_large_counts")
+  message <- conditionMessage(run$warnings[[1]])
+  expect_match(message, "\\b2 households\\b")
+  expect_match(message, "bathrooms")
+  expect_match(message, "automobiles")
+  expect_no_match(message, "refrigerators")
+})
+
 test_that("a missing value does not hide an invalid one", {
   .local_cceb_release()
   survey <- .survey_2026()
@@ -661,6 +757,17 @@ test_that("a malformed mapping is an error before any download", {
   .expect_cli_error(
     cceb_classify(survey, replace(.mapping_2026, 1, "v99"), edition = 2026),
     "v99"
+  )
+  expect_identical(downloads(), 0L)
+})
+
+test_that("a mapped column name that repeats in the data is an error", {
+  downloads <- .local_no_download()
+  survey <- cbind(.survey_2026(), v04 = 4)
+
+  .expect_cli_error(
+    cceb_classify(survey, .mapping_2026, edition = 2026),
+    "v04"
   )
   expect_identical(downloads(), 0L)
 })
