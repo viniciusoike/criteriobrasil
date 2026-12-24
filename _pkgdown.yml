@@ -1,0 +1,36 @@
+url: https://viniciusoike.github.io/criteriobrasil/
+
+template:
+  bootstrap: 5
+  bslib:
+    bootswatch: yeti
+    primary: "#0D1B2A"
+    heading_font: {google: "Lora"}
+    code_font: {google: "JetBrains Mono"}
+    "code-font-size": 0.82em
+
+reference:
+  - title: "Get the tables"
+    desc: "List and download the published tables"
+    contents:
+      - cceb_list_tables
+      - cceb_get
+  - title: "Choose an edition"
+    desc: "Find the edition in force on a date"
+    contents:
+      - cceb_edition_for
+  - title: "Classify households"
+    desc: "Apply and show the scoring rules of an edition"
+    contents:
+      - cceb_classify
+      - cceb_score_table
+  - title: "Deflate income"
+    desc: "Bring amounts in reais to the same prices"
+    contents:
+      - deflate_brl
+
+articles:
+  - title: "Articles"
+    navbar: ~
+    contents:
+      - which-edition

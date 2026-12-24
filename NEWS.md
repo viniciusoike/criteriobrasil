@@ -4,6 +4,7 @@
 - Added `cceb_classify()` to score and classify the households of a survey.
 - Added `cceb_score_table()` to show the points, cutoffs, and class distribution of an edition as `gt` tables.
 - Added `deflate_brl()` to deflate amounts in reais with an embedded monthly IPCA series.
+- Added the vignette "Which edition should I use?".
 
 # criteriobrasil 0.1.0
 

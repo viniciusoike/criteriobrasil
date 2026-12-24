@@ -1,0 +1,201 @@
+---
+title: "Which edition should I use?"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Which edition should I use?}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r}
+#| label: setup
+#| include: false
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+```
+
+The right edition of the Brazilian Economic Classification Criterion (CCEB)
+depends on what you want to do.
+
+| To do this | Use this edition |
+|:-----------|:-----------------|
+| Classify the households of a survey | The edition in force when the survey was in the field, if the survey asked all its items. Otherwise, the edition whose items the survey asked |
+| Compare a sample with a published class distribution | The edition that published the distribution, also to score the sample |
+| Find the mean income of the classes in a year | The edition whose `income_ref_year` is that year |
+| Compare class shares over time | One edition to score the surveys of all years |
+
+These rules are recommendations of this package, not of ABEP, which publishes
+the criterion.
+
+The last rule exists because classes are not comparable across regimes. A
+regime is a group of editions with the same items and points. There are four:
+2003, 2008 to 2014, 2015 to 2024, and 2026. The `regime` column of the
+`editions` table is coarser and puts 2003 together with 2008 to 2014. Within a
+regime, every edition gives a household the same class, with one exception: the
+2018 edition leaves a score of 0 without a class.
+
+A published distribution has its own geography and reference year. Before you
+compare your sample with it, match the columns `geo_level` and `ref_year` of
+`cceb_get("distribution")`, which can differ within one edition.
+
+## The edition in force is not the edition with that year's income
+
+Suppose a survey was in the field on 1 October 2023. `cceb_edition_for()`
+takes a `Date` and returns the edition in force on it.
+
+```{r}
+#| label: edition-in-force
+library(criteriobrasil)
+
+cceb_edition_for(as.Date("2023-10-01"))
+```
+
+Use that edition to classify the households, but not to look up the mean income
+of 2023. Editions publish income for an earlier year.
+
+```{r}
+#| label: income-years
+editions <- cceb_get("editions", edition = "all")
+income <- cceb_get("income", edition = "all")
+
+income_years <- unique(income[c("edition_id", "income_ref_year", "concept")])
+lookup <- merge(
+  editions[c("edition_id", "effective_date")],
+  income_years,
+  all.x = TRUE
+)
+knitr::kable(lookup)
+```
+
+The 2022 edition carries income of 2021. Income of 2023 is in the 2024 edition,
+which was not yet in force during the survey.
+
+Some cases need care. The 2009 edition publishes income for two
+years, so filter it by `income_ref_year`. The 2015 edition has no income table,
+and `cceb_get("income", edition = 2015)` is an error. Some years, such as 2022,
+have no published income in any edition. The effective dates of the 2011 and
+2016 editions are inferred, as the column `effective_date_source` of `editions`
+shows.
+
+## Cutoffs are points, not income
+
+A household earns points for what it has and for the education of the
+householder. The sum of the points decides the class.
+
+```{r}
+#| label: cutoffs
+cutoffs <- cceb_get("cutoffs", edition = 2026)
+knitr::kable(cutoffs[c("class", "points_min", "points_max")])
+```
+
+The three households below are invented. The columns `income` and `weight` are
+there for the next sections, and `cceb_classify()` does not use them.
+
+```{r}
+#| label: classify
+households <- data.frame(
+  household = c("a", "b", "c"),
+  n_bathrooms = c(1, 2, 1),
+  n_cars = c(0, 1, 0),
+  n_fridges = c(1, 1, 1),
+  n_computers = c(0, 2, 0),
+  has_dishwasher = c(FALSE, FALSE, FALSE),
+  has_washer = c(FALSE, TRUE, FALSE),
+  has_microwave = c(TRUE, TRUE, FALSE),
+  has_piped_water = c(TRUE, TRUE, TRUE),
+  has_domestic_worker = c(FALSE, FALSE, FALSE),
+  education = c(
+    "incomplete_high_school",
+    "higher_education_degree",
+    "elementary_school_diploma"
+  ),
+  income = c(9000, 5500, 1800),
+  weight = c(120, 80, 100)
+)
+
+mapping <- c(
+  bathrooms = "n_bathrooms",
+  automobiles = "n_cars",
+  refrigerators = "n_fridges",
+  personal_computers = "n_computers",
+  dishwasher = "has_dishwasher",
+  washing_machine = "has_washer",
+  microwave = "has_microwave",
+  piped_water = "has_piped_water",
+  domestic_service = "has_domestic_worker",
+  householder_education = "education"
+)
+
+classified <- cceb_classify(households, mapping, edition = 2026)
+classified[c("household", "income", "cceb_score", "cceb_class")]
+```
+
+Household `a` has the highest income, but household `b` has the highest score
+and the highest class. The mapping must cover every item of the edition.
+`cceb_get("points", edition = 2026)` lists them.
+
+## The income table is an output, not an input
+
+The published income is the mean income of each class, estimated after the
+households were classified.
+
+```{r}
+#| label: income-by-class
+income_2026 <- income[income$edition_id == 2026, ]
+knitr::kable(income_2026[c("class", "income_mean", "income_ref_year")])
+```
+
+Never use these means to classify a household by its income. By the closest
+mean, household `a` would be in B2 and household `b` in C1, but their points put
+them in C2 and B1. ABEP itself warns that income varies widely within each class
+and that the classes overlap. The warning is in the
+[PDF of the 2026 edition](`r editions$url_pt[editions$edition_id == 2026]`), and
+the `url_pt` column of `editions` links to the others.
+
+Do not average these means with the published class shares to get a national
+mean income. From the 2016 edition on, the two tables come from different surveys.
+
+## The unit is the household
+
+The criterion classifies households, not persons or families. If your microdata
+have one row per person, keep only the row of the householder before you
+classify, and make sure that it carries the household's items. Then use household
+weights for the class shares.
+
+```{r}
+#| label: weighted-shares
+prop.table(xtabs(weight ~ cceb_class, data = classified))
+```
+
+`xtabs()` drops households without a class, such as those with a missing item, so
+these are shares of the classified households. Add `addNA = TRUE` to count the
+others.
+
+The published income changed its unit. In the table of editions above, `concept`
+is `family` up to the 2014 edition and `household` from the 2016 edition on.
+
+## Compare income at constant prices
+
+ABEP publishes a reference year for income, and this package treats the amounts
+as average prices of that year. Deflate them with `deflate_brl()`, with `income_ref_year` as `from` and the same `to` for every
+edition. This example uses average 2025 prices and three editions that report
+household income.
+
+```{r}
+#| label: real-income
+selected <- income[income$edition_id %in% c(2018, 2024, 2026), ]
+selected$income_real <- deflate_brl(
+  selected$income_mean,
+  from = selected$income_ref_year,
+  to = 2025
+)
+
+real_income <- xtabs(income_real ~ class + income_ref_year, data = selected)
+knitr::kable(round(real_income))
+```
+
+The columns for 2017 and 2023 come from the same regime, so they use the same
+items and points. Even so, households change class between those years, so the
+mean of a class can fall while no household gets poorer. The column for 2025 comes
+from the 2026 regime, which sorts households into classes by other rules. From
+2023 to 2025, the new rules also change who belongs to each class. Do not read
+either change as a change in living standards alone.

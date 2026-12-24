@@ -46,6 +46,10 @@ cceb_list_tables()
 cceb_get("cutoffs", edition = 2026)
 ```
 
+The vignette
+[Which edition should I use?](https://viniciusoike.github.io/criteriobrasil/articles/which-edition.html)
+explains how to choose an edition for a survey or an income figure.
+
 ## Data workflow
 
 The source and build workflow in `data-raw/` downloads the ABEP PDFs without
@@ -58,6 +62,7 @@ regime, validates the tables, and prepares the release assets:
 4. write the internal table registry and prepare the `.rds` release assets.
 
 Each package version downloads the tables from a fixed GitHub release tag. The
-package itself contains only the table registry.
+package itself contains only the table registry and the monthly IPCA series
+that `deflate_brl()` uses.
 
 Downloaded PDFs are ignored by Git and are never committed to the package.
