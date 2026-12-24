@@ -133,7 +133,7 @@ test_that("SPSS missing codes return NA, with or without haven loaded", {
     c(1000, 999999, 98, 97.5),
     na_values = 999999,
     na_range = c(97, 98),
-    class = c("haven_labelled_spss", "haven_labelled")
+    class = c("haven_labelled_spss", "haven_labelled", "vctrs_vctr", "double")
   )
 
   expect_equal(

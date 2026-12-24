@@ -48,8 +48,8 @@ only says whether the household has the item is not a count. The function
 cannot detect it, and households with two or more would score too low.
 
 A household with a missing value (\code{NA}, \code{NaN}, or a missing code declared by
-\code{haven::labelled_spss()}) in any item gets \code{NA} in both columns. The function then gives a warning of class
-\code{criteriobrasil_missing_items} with the number of households and the items.
+\code{haven::labelled_spss()}) in any item gets \code{NA} in both columns. The function
+then gives a warning of class \code{criteriobrasil_missing_items} with the number of households and the items.
 
 Counts of 8 or more are scored as published, with a warning of class
 \code{criteriobrasil_large_counts}, because they are often codes for missing

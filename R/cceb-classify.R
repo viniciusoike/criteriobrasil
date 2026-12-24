@@ -34,8 +34,8 @@
 #' cannot detect it, and households with two or more would score too low.
 #'
 #' A household with a missing value (`NA`, `NaN`, or a missing code declared by
-#' `haven::labelled_spss()`) in any item gets `NA` in both columns. The function then gives a warning of class
-#' `criteriobrasil_missing_items` with the number of households and the items.
+#' `haven::labelled_spss()`) in any item gets `NA` in both columns. The function
+#' then gives a warning of class `criteriobrasil_missing_items` with the number of households and the items.
 #'
 #' Counts of 8 or more are scored as published, with a warning of class
 #' `criteriobrasil_large_counts`, because they are often codes for missing
@@ -279,7 +279,9 @@ cceb_item_points <- function(values, points, column, call) {
   if (is.factor(values)) {
     values <- as.character(values)
   } else if (is.numeric(values)) {
-    values <- as.numeric(values)
+    values <- as.numeric(unclass(values))
+  } else if (is.character(values)) {
+    values <- as.character(unclass(values))
   }
 
   if (all(missing)) {
@@ -341,7 +343,7 @@ cceb_warn_large_counts <- function(data, mapping, points) {
   items <- unique(points$variable[points$block == "count_item"])
   large <- lapply(mapping[items], function(column) {
     values <- data[[column]]
-    return(!cceb_is_missing(values) & as.numeric(values) >= 8)
+    return(!cceb_is_missing(values) & as.numeric(unclass(values)) >= 8)
   })
   households <- sum(Reduce(`|`, large))
 

@@ -654,12 +654,22 @@ test_that("SPSS missing codes count as missing without haven loaded", {
     replace(survey$v04, 2:3, c(9, 98)),
     na_values = 9,
     na_range = c(97, 99),
-    class = c("haven_labelled_spss", "haven_labelled")
+    class = c("haven_labelled_spss", "haven_labelled", "vctrs_vctr", "double")
+  )
+  survey$v10 <- structure(
+    replace(as.character(survey$v10), 4, "refused"),
+    na_values = "refused",
+    class = c(
+      "haven_labelled_spss",
+      "haven_labelled",
+      "vctrs_vctr",
+      "character"
+    )
   )
 
   run <- .collect_warnings(cceb_classify(survey, .mapping_2026, edition = 2026))
 
-  expect_identical(run$value$cceb_score, replace(.score_2026, 2:3, NA))
+  expect_identical(run$value$cceb_score, replace(.score_2026, 2:4, NA))
   expect_length(run$warnings, 1L)
   expect_s3_class(run$warnings[[1]], "criteriobrasil_missing_items")
 })
